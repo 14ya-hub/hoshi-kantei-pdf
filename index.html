@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ほし 鑑定書PDFメーカー</title>
+<style>
+/* ───── 色と文字 ───── */
+:root{
+  --night:#151b36; --night2:#28305a;
+  --ivory:#fbf7ee; --paper:#f7f1e3;
+  --ink:#2c2d42; --soft:#6b6a7d;
+  --gold:#b8913f; --gold2:#d9b86a; --citrine:#e9b23a;
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Noto Serif JP","Yu Mincho","YuMincho","游明朝","Hiragino Mincho ProN",serif;color:var(--ink)}
+
+/* ───── 画面（入力欄） ───── */
+.ui{max-width:900px;margin:24px auto;padding:0 16px;font-family:"Yu Gothic","Meiryo",sans-serif}
+.ui h1{font-size:18px;margin:0 0 6px}
+.ui p{font-size:13px;color:#555;margin:4px 0 10px;line-height:1.7}
+.ui textarea{width:100%;height:200px;font-size:13px;padding:10px;border:1px solid #ccc;border-radius:6px}
+.ui .row{display:flex;gap:8px;margin:10px 0 20px;flex-wrap:wrap}
+.ui button{font-size:14px;padding:10px 18px;border-radius:6px;border:1px solid #b8913f;background:#fff;cursor:pointer}
+.ui button.main{background:#151b36;color:#f3e3b5;border-color:#151b36}
+.ui .warn{color:#b3261e;font-size:13px;font-weight:bold}
+@media screen{
+  #doc{width:148mm;margin:0 auto 60px;box-shadow:0 4px 30px rgba(0,0,0,.18)}
+  #doc .body{padding:20mm 17mm}
+  body{background:#e9e6df}
+}
+
+/* ───── 印刷 ───── */
+@page{size:A5;margin:19mm 16mm 18mm;background:var(--ivory);
+  @top-center{content:"✦　Guardian Stone Reading　✦";font-family:"Noto Serif JP",serif;font-size:7pt;letter-spacing:.2em;color:#b8913f}
+  @bottom-center{content:counter(page);font-family:"Noto Serif JP",serif;font-size:7.5pt;color:#b8913f}
+}
+@page :first{margin:0;@top-center{content:none}@bottom-center{content:none}}
+@media print{.ui{display:none}body{background:var(--ivory)}}
+
+/* ───── 表紙 ───── */
+.cover{position:relative;width:148mm;height:210mm;overflow:hidden;color:#f4ead2;text-align:center;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 30% 8%,#fff 60%,transparent 61%),
+    radial-gradient(1.4px 1.4px at 82% 14%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 68% 26%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 90% 40%,#fff 60%,transparent 61%),
+    radial-gradient(1.3px 1.3px at 8% 52%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 22% 74%,#fff 60%,transparent 61%),
+    radial-gradient(1.2px 1.2px at 78% 70%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 55% 88%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 92% 86%,#fff 60%,transparent 61%),
+    radial-gradient(1px 1px at 40% 62%,#fff 60%,transparent 61%),
+    radial-gradient(ellipse at 50% 38%,rgba(233,178,58,.22),transparent 55%),
+    linear-gradient(170deg,var(--night) 0%,var(--night2) 60%,#1c2245 100%);}
+.cover .frame{position:absolute;inset:9mm;border:.35mm solid rgba(217,184,106,.7)}
+.cover .frame::after{content:"";position:absolute;inset:1.6mm;border:.2mm solid rgba(217,184,106,.35)}
+.cover .corner{position:absolute;color:var(--gold2);font-size:9pt}
+.cover .c1{top:6.6mm;left:6.6mm}.cover .c2{top:6.6mm;right:6.6mm}.cover .c3{bottom:6.6mm;left:6.6mm}.cover .c4{bottom:6.6mm;right:6.6mm}
+.cover .en{margin-top:30mm;font-size:7.5pt;letter-spacing:.42em;color:var(--gold2)}
+.cover .orb{width:36mm;height:36mm;margin:12mm auto 11mm;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff8dc 0%,#f6d77c 22%,#e9b23a 52%,#b97818 85%,#8a5410 100%);
+  box-shadow:0 0 14mm 3mm rgba(233,178,58,.35),inset 0 0 6mm rgba(255,255,255,.25)}
+.cover .title{font-size:17pt;letter-spacing:.18em;font-weight:600;line-height:1.6}
+.cover .sub{margin-top:4mm;font-size:8.5pt;letter-spacing:.12em;color:var(--gold2)}
+.cover .name{margin:16mm auto 0;width:78mm;padding:4mm 0;border-top:.25mm solid rgba(217,184,106,.6);border-bottom:.25mm solid rgba(217,184,106,.6);font-size:13pt;letter-spacing:.15em}
+.cover .name small{display:block;font-size:6.5pt;letter-spacing:.35em;color:var(--gold2);margin-bottom:1.5mm}
+.cover .by{position:absolute;bottom:20mm;left:0;right:0;font-size:9pt;letter-spacing:.3em;color:#e8dcc0}
+
+/* 表紙（画像あり）：上に正方形の画像、下に紺の帯 */
+.cover.img{background:#0f1430}
+.cover.img .art{display:block;width:148mm;height:148mm;object-fit:cover}
+.cover.img .band{height:62mm;padding-top:9mm;background:linear-gradient(180deg,#0f1430,#1a2147);position:relative}
+.cover.img .band::before{content:"";position:absolute;top:0;left:20mm;right:20mm;border-top:.3mm solid rgba(217,184,106,.7)}
+.cover.img .name{margin:4mm auto 0}
+.cover.img .by2{margin-top:9mm;font-size:9pt;letter-spacing:.3em;color:#e8dcc0}
+
+/* ───── 本文 ───── */
+.body{background:var(--ivory);font-size:9.6pt;line-height:2.05;letter-spacing:.03em}
+.body p{margin:0 0 4.2mm}
+.sec{break-before:page;text-align:center;margin:2mm 0 8mm}
+.sec .no{font-size:7pt;letter-spacing:.4em;color:var(--gold)}
+.sec .t{font-size:13.5pt;font-weight:600;letter-spacing:.1em;margin:2mm 0 1mm;line-height:1.6}
+.sec .s{font-size:8.5pt;color:var(--soft);letter-spacing:.08em}
+.sec .line{margin:4mm auto 0;width:52mm;height:3mm;position:relative}
+.sec .line::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:.25mm solid var(--gold2)}
+.sec .line::after{content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);background:var(--ivory);padding:0 2mm;color:var(--gold);font-size:8pt}
+.h3{margin:7mm 0 2.5mm;font-weight:600;font-size:10.5pt;letter-spacing:.06em;color:#3a3557;break-after:avoid}
+.h3::before{content:"◆";color:var(--gold);font-size:8pt;margin-right:2mm;vertical-align:1px}
+.label{margin:7mm 0 3mm;text-align:center;break-after:avoid}
+.label span{display:inline-block;padding:.8mm 6mm;border:.25mm solid var(--gold2);border-radius:20mm;font-size:8.8pt;letter-spacing:.14em;color:#6d5525;background:#fff9ea}
+.orn{text-align:center;color:var(--gold2);letter-spacing:1.4em;font-size:7.5pt;margin:7mm 0}
+.card{border-left:.6mm solid var(--gold2);background:#fff9ec;padding:2.5mm 4mm;margin:0 0 3.2mm;border-radius:0 2mm 2mm 0;break-inside:avoid}
+.card b{display:block;font-size:10pt;letter-spacing:.06em;color:#3a3557}
+.card b::before{content:"✦ ";color:var(--gold)}
+.card span{display:block;font-size:9pt;color:#4b4a5c;line-height:1.9}
+.stone{text-align:center;margin:8mm 0;break-inside:avoid}
+.stone .gem{width:20mm;height:20mm;margin:0 auto 3mm;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff8dc 0%,#f6d77c 22%,#e9b23a 55%,#b97818 90%);box-shadow:0 0 6mm rgba(233,178,58,.35)}
+.stone .nm{font-size:15pt;letter-spacing:.3em;font-weight:600;color:#7a5410}
+.stone .nm small{display:block;font-size:6.5pt;letter-spacing:.4em;color:var(--gold);font-weight:400}
+ul.li{list-style:none;padding:0;margin:0 0 4.2mm}
+ul.li li{position:relative;padding-left:5mm;margin-bottom:1.2mm}
+ul.li li::before{content:"✧";position:absolute;left:0;color:var(--gold);font-size:8pt}
+ul.li li em{display:block;font-style:normal;color:#5c5b6e;font-size:9pt}
+.badge{text-align:center;margin:3mm 0 5mm}
+.badge span{display:inline-block;padding:1.5mm 8mm;background:var(--night);color:#f3e3b5;border-radius:20mm;letter-spacing:.2em;font-size:11pt}
+.key{text-align:center;margin:4mm 0 5mm}
+.key span{display:inline-block;padding:2mm 9mm;border:.4mm solid var(--gold);background:#fff6dc;border-radius:2mm;font-size:12pt;font-weight:600;letter-spacing:.12em;color:#6d4a0c}
+.q{color:#6d4a0c;font-weight:600}
+.em{color:#9a6a12;font-weight:600}
+.check{border:.4mm dashed #c0392b;color:#c0392b;padding:2mm 3mm;margin:0 0 4mm;font-size:8.5pt;font-family:"Yu Gothic",sans-serif}
+.sign{text-align:right;margin-top:10mm;font-size:12pt;letter-spacing:.25em;color:#3a3557}
+.sign::before{content:"";display:block;width:30mm;margin:0 0 4mm auto;border-top:.25mm solid var(--gold2)}
+</style>
+</head>
+<body>
+
+<div class="ui">
+  <h1>ほし 鑑定書PDFメーカー</h1>
+  <p>① プラグインが出した鑑定書を、そのまま下に貼る　② 「見た目に変える」　③ 「PDFで保存」→ 印刷画面で送信先を<b>「PDFに保存」</b>にして保存</p>
+  <textarea id="src" placeholder="ここに鑑定書の本文を貼ってください"></textarea>
+  <div class="row">
+    <button class="main" onclick="render()">見た目に変える</button>
+    <button onclick="render();setTimeout(()=>window.print(),300)">PDFで保存</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<div id="doc"></div>
+
+<script>
+const PRESET = /*PRESET*/"";
+const COVER = /*COVER*/"";
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function inline(s){
+  s = esc(s);
+  s = s.replace(/【(\d+日以内)】/g,'<span class="em">【$1】</span>');
+  s = s.replace(/^「(.+)」$/,'<span class="q">「$1」</span>');
+  return s;
+}
+const isL1 = l => /^━{20,}$/.test(l);
+const isL2 = l => /^━{8,19}$/.test(l);
+const isL3 = l => /^─{8,}$/.test(l);
+
+function render(){
+  const raw = (document.getElementById("src").value || PRESET).replace(/\r/g,"");
+  const lines = raw.split("\n").map(l=>l.replace(/\s+$/,""));
+  let i = 0, out = [], cover = {title:"あなただけの守護ストーン鑑定", sub:"生まれた日の星から、あなたの一石を", name:""};
+  const warn = [];
+
+  // 表紙（先頭の ━ で挟まれた見出し）
+  while(i<lines.length && !lines[i].trim()) i++;
+  if(isL1(lines[i]||"")){
+    i++; const hd=[];
+    while(i<lines.length && !isL1(lines[i])) { if(lines[i].trim()) hd.push(lines[i].trim()); i++; }
+    i++;
+    if(hd[0]) cover.title = hd[0].replace(/^✦\s*/,"");
+    if(hd[1]) cover.sub = hd[1].replace(/^〜|〜$/g,"");
+  }
+
+  // 空行で区切ったかたまりごとに読む
+  const blocks=[]; let cur=[];
+  for(; i<lines.length; i++){
+    const l=lines[i];
+    if(!l.trim()){ if(cur.length){blocks.push(cur);cur=[];} continue; }
+    if(isL2(l)||isL3(l)){ if(cur.length){blocks.push(cur);cur=[];} blocks.push([l]); continue; }
+    cur.push(l);
+  }
+  if(cur.length) blocks.push(cur);
+
+  for(let b=0;b<blocks.length;b++){
+    let bl = blocks[b];
+    const f = bl[0];
+
+    if(!cover.name){ const m=f.match(/^(.+)様$/); if(m && bl.length===1){ cover.name=m[1]; out.push(`<p>${esc(f)}</p>`); continue; } }
+
+    if(isL2(f)){ // 章の見出し： ━ / ■ 1. 〇〇 / 〜〇〇〜 / ━
+      const nx = blocks[b+1]||[];
+      if(nx[0] && (nx[0].startsWith("■") || isL2((blocks[b+2]||[])[0]||""))){
+        const m = nx[0].match(/^■\s*(\d+)?\.?\s*(.+)$/);
+        const sub = (nx[1]||"").trim().replace(/^〜|〜$/g,"");
+        const no = m && m[1] ? "CHAPTER "+String(m[1]).padStart(2,"0") : "MESSAGE";
+        out.push(`<div class="sec"><div class="no">${no}</div><div class="t">${esc(m?m[2]:nx[0])}</div>${sub?`<div class="s">${esc(sub)}</div>`:""}<div class="line"></div></div>`);
+        b++; if(isL2((blocks[b+1]||[])[0]||"")) b++;
+        continue;
+      }
+      continue;
+    }
+    if(isL3(f)){ out.push('<div class="orn">✦ ✦ ✦</div>'); continue; }
+    if(/^\[要確認/.test(f)){ out.push(`<div class="check">${bl.map(esc).join("<br>")}</div>`); warn.push(f); continue; }
+    if(f==="星詠み　ほし" || f==="星詠み ほし"){ out.push(`<div class="sign">${esc(f)}</div>`); continue; }
+    if(/^✦\s*(.+?)\s*✦$/.test(f) && bl.length===1){
+      const nm=f.replace(/✦/g,"").trim();
+      out.push(`<div class="stone"><div class="gem"></div><div class="nm"><small>GUARDIAN STONE</small>${esc(nm)}</div></div>`); continue;
+    }
+    if(/^【.+】$/.test(f.trim()) && bl.length===1){ out.push(`<div class="label"><span>${esc(f.trim().replace(/^【\s*|\s*】$/g,""))}</span></div>`); continue; }
+    if(/^「ブレスレット希望」$/.test(f.trim()) && bl.length===1){ out.push(`<div class="key"><span>${esc(f.trim())}</span></div>`); continue; }
+    if(bl.length===2 && /^→\s*相性/.test(bl[1])){ out.push(`<div class="badge"><div style="margin-bottom:2mm;letter-spacing:.15em">${esc(f)}</div><span>${esc(bl[1].replace(/^→\s*/,""))}</span></div>`); continue; }
+    if(/^→\s*相性/.test(f) && bl.length===1){ out.push(`<div class="badge"><span>${esc(f.replace(/^→\s*/,""))}</span></div>`); continue; }
+    if(f.startsWith("✦ ") && bl[1] && bl[1].startsWith("→")){
+      out.push(`<div class="card"><b>${esc(f.slice(2))}</b><span>${esc(bl.slice(1).join("").replace(/^→/,""))}</span></div>`); continue;
+    }
+    let html="";
+    if(f.startsWith("◆ ")){ html+=`<div class="h3">${esc(f.slice(2))}</div>`; bl=bl.slice(1); if(!bl.length){out.push(html);continue;} }
+    if(bl.every(l=>l.startsWith("・")||/^[\s　]/.test(l)) && bl[0].startsWith("・")){
+      html+='<ul class="li">';
+      let open=false;
+      for(const l of bl){
+        if(l.startsWith("・")){ if(open) html+="</li>"; html+=`<li>${inline(l.slice(1))}`; open=true; }
+        else html+=`<em>${inline(l.trim())}</em>`;
+      }
+      html+="</li></ul>"; out.push(html); continue;
+    }
+    html+=`<p>${bl.map(inline).join("<br>")}</p>`;
+    out.push(html);
+  }
+
+  const left = raw.match(/\{[^}]+\}/g);
+  if(left) warn.unshift("差し込み忘れ："+[...new Set(left)].join(" "));
+  document.getElementById("msg").innerHTML = warn.length ? `<div class="warn">送る前に直す所があります：<br>${warn.map(esc).join("<br>")}</div>` : "";
+
+  document.getElementById("doc").innerHTML = COVER ?
+   `<div class="cover img"><img class="art" src="${COVER}">
+      <div class="band">${cover.name?`<div class="name"><small>FOR</small>${esc(cover.name)} 様</div>`:""}
+      <div class="by2">星詠み　ほし</div></div>
+    </div>
+    <div class="body">${out.join("\n")}</div>` :
+   `<div class="cover"><div class="frame"></div>
+      <span class="corner c1">✦</span><span class="corner c2">✦</span><span class="corner c3">✦</span><span class="corner c4">✦</span>
+      <div class="en">GUARDIAN STONE READING</div>
+      <div class="orb"></div>
+      <div class="title">${esc(cover.title)}</div>
+      <div class="sub">〜 ${esc(cover.sub)} 〜</div>
+      ${cover.name?`<div class="name"><small>FOR</small>${esc(cover.name)} 様</div>`:""}
+      <div class="by">星詠み　ほし</div>
+    </div>
+    <div class="body">${out.join("\n")}</div>`;
+}
+if(PRESET) render();
+</script>
+</body>
+</html>
